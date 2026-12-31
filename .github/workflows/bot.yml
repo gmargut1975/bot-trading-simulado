@@ -1,0 +1,46 @@
+name: Bot simulado 24/7
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  push:
+    branches: [main]
+    paths: [index.html, robot.mjs, .github/workflows/bot.yml]
+  workflow_dispatch:
+    inputs:
+      orden:
+        description: Qué debe hacer el bot
+        type: choice
+        default: ronda
+        options: [ronda, pausar, reanudar, cerrar-todo, aplicar-propuesta, respetar-examen, ignorar-examen, reiniciar]
+permissions:
+  contents: write
+concurrency:
+  group: bot
+  cancel-in-progress: false
+jobs:
+  ronda:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Traer la cuenta guardada
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin datos; then
+            git fetch --depth 1 origin datos
+            git worktree add -B datos datos origin/datos
+          else
+            git worktree add --detach datos
+            git -C datos checkout --orphan datos
+            git -C datos rm -rfq .
+          fi
+      - name: Operar con dinero ficticio
+        env:
+          ORDEN: ${{ inputs.orden || 'ronda' }}
+        run: node robot.mjs datos/estado.json "$ORDEN"
+      - name: Guardar la cuenta
+        run: |
+          cd datos
+          git add estado.json
+          git diff --cached --quiet || { git commit -qm "Ronda del bot"; git push origin datos; }

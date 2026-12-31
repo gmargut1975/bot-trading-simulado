@@ -36,6 +36,7 @@ label{display:grid;gap:3px;font-size:14px;color:var(--mut)}label.c{display:flex;
 <div><small>Caída desde máximo</small><div class="big" id="dd">–</div></div></div></div></header>
 <div id="alert" role="status" hidden><div class="w row" style="align-items:center"><span id="amsg" style="flex:1 1 300px"></span><button id="abtn">Probar con datos inventados</button></div></div>
 <main class="w">
+<div class="row seg" style="padding-top:22px"><button id="acloud" aria-pressed="true">Cuenta 24/7 en GitHub</button><button id="alocal" aria-pressed="false">Cuenta de este navegador</button></div>
 <section style="border:0"><div class="row" style="justify-content:space-between;margin-bottom:12px"><div><h2 id="cht">Evolución</h2><span class="mut" id="chs"></span></div>
 <div class="row seg"><button id="vlive" aria-pressed="false">En marcha</button><button id="vexam" aria-pressed="true">Examen histórico</button></div></div>
 <div class="cb"><svg id="ch" role="img" aria-label="Valor del bot frente a comprar y mantener"></svg><div id="tip" hidden></div></div></section>
@@ -43,7 +44,9 @@ label{display:grid;gap:3px;font-size:14px;color:var(--mut)}label.c{display:flex;
 <section class="two"><div><h2>Posiciones abiertas</h2><div id="pos"></div></div><div><h2>Operaciones cerradas</h2><div id="ops"></div></div></section>
 <section class="two"><div><h2>Examen antes de operar</h2><p class="mut">Elige los ajustes con un tramo del pasado y los prueba en el siguiente, que no ha visto. Incluye comisiones y deslizamiento.</p><div id="exam"></div></div>
 <div><h2>Turno de noche</h2><p class="mut">Una vez al día (medianoche UTC) repasa las operaciones y busca ajustes mejores. Tú decides si se aplican.</p><div id="night"></div></div></section>
-<section><h2>Controles</h2><div class="row" style="margin-bottom:12px"><button class="p" id="pause">Pausar compras</button><button id="flat">Cerrar todo</button><button id="csv">Descargar operaciones</button></div>
+<section><div class="row" style="justify-content:space-between;margin-bottom:10px"><h2>Controles</h2><button id="csv">Descargar operaciones</button></div>
+<div data-v="cloud"><p id="cstate"></p><p>Para darle una orden, abre <a href="https://github.com/gmargut1975/bot-trading-simulado/actions/workflows/bot.yml" target="_blank" rel="noopener" style="color:inherit;font-weight:600">el bot en GitHub</a> con tu cuenta, pulsa «Run workflow» y elige: pausar, reanudar, cerrar todo, aplicar la propuesta, respetar o ignorar el examen, o reiniciar.</p></div>
+<div data-v="local" hidden><div class="row" style="margin-bottom:12px"><button class="p" id="pause">Pausar compras</button><button id="flat">Cerrar todo</button></div>
 <label class="c"><input type="checkbox" id="strict">No abrir compras si suspende el examen</label>
 <p class="mut" style="margin-top:16px">Estos valores se aplican al empezar de cero, y se borra la cuenta actual.</p>
 <div class="row"><label>Datos<select id="mode"><option value="real">Precios reales (Bitstamp)</option><option value="demo">Inventados, acelerados</option></select></label>
@@ -51,10 +54,10 @@ label{display:grid;gap:3px;font-size:14px;color:var(--mut)}label.c{display:flex;
 <label>Vela<select id="tf"><option value="900">15 minutos</option><option value="3600">1 hora</option><option value="14400">4 horas</option></select></label>
 <label>Riesgo por operación (%)<input id="risk" type="number" min="0.1" max="5" step="0.1" value="1" style="width:150px"></label>
 <label>Freno por caída (%)<input id="mdd" type="number" min="3" max="50" value="15" style="width:130px"></label>
-<button id="reset">Empezar de cero</button></div></section>
+<button id="reset">Empezar de cero</button></div></div></section>
 <section><h2>Diario del equipo</h2><ul id="log"></ul></section>
 <section class="mut"><p>Son reglas fijas programadas, no un modelo de IA decidiendo en directo. La simulación supone que siempre encuentras contrapartida al precio de cierre más un 0,05 %, y cobra un 0,1 % de comisión por orden. Ganar aquí no indica que ganarías con dinero real. No es asesoramiento financiero.</p>
-<p>Funciona con la pestaña abierta. Si la cierras o el ordenador se suspende, al volver descarga las velas perdidas y las procesa en orden, sin mirar el futuro. La cuenta se guarda solo en este navegador.</p></section>
+<p data-v="cloud">El bot se ejecuta en los servidores de GitHub, con esta página cerrada. GitHub puede retrasar alguna ronda; entonces procesa en orden las velas pendientes y anota las compras al precio de cierre de cada una, así que el resultado es algo optimista. La cuenta es pública, igual que el repositorio.</p><p data-v="local" hidden>Esta cuenta solo avanza con la pestaña abierta. Al volver, descarga las velas perdidas y las procesa en orden, sin mirar el futuro. Se guarda solo en este navegador.</p></section>
 </main>
 <script id="engine">
 const FEE=.001,SLIP=.0005,N=4000,TRAIN=1200,TEST=700,WARM=250;
@@ -90,7 +93,7 @@ function step(st,D,i,P,R,canOpen,log){const t=D.t[i],px={};for(const k in D.s)px
      if(e<st.dayEq*.97)d='Señal de compra, pero ya ha perdido un 3 % hoy';else{const dist=P.stop*s.atr[i],fill=c*(1+SLIP),cost=Math.min(e*R.risk*f/dist*fill,e*.3,st.cash);
       if(cost<10)d='Señal de compra, sin efectivo suficiente';else{st.cash-=cost;st.pos[k]={q:cost*(1-FEE)/fill,in:fill,cost,stop:c-dist,t,strat:sg,reg:r};d='Compra: '+sg.toLowerCase();log&&log(t,'Ejecutor',`Compra ${k} con la estrategia de ${sg.toLowerCase()}.`,-cost,1)}}}}
    else if(st.killed)d='Parado por el freno de emergencia'}
-  st.dec[k]={r,d}}
+  st.dec[k]={r,d,rsi:s.rsi[i]}}
  brake();st.lastT=t;return equity(st,px)}
 function run(D,a,b,P,R){const st=newState(1e4),cv=[];let pk=1e4,dd=0;for(let i=a;i<b;i++){const e=step(st,D,i,P,R,true);cv.push(e/1e4);pk=Math.max(pk,e);dd=Math.max(dd,1-e/pk)}return{ret:cv.at(-1)-1,dd,cv,n:st.trades.length}}
 const score=r=>r.ret/(r.dd+.02);
@@ -99,45 +102,59 @@ function exam(D,R){const n=D.t.length,ks=Object.keys(D.s),per=[],curve=[];let B=
  for(let a=s0;a+TEST<=n;a+=TEST){const w=best(D,a-TRAIN,a,R),r=run(D,a,a+TEST,w.P,R),hv=i=>ks.reduce((x,k)=>x+D.s[k].c[i]/D.s[k].o[a],0)/ks.length*(1-FEE-SLIP);
   for(let i=a;i<a+TEST;i++)curve.push({t:D.t[i],b:B*r.cv[i-a]*100,h:H*hv(i)*100});const m=hv(a+TEST-1)*(1-FEE-SLIP);per.push({t0:D.t[a],t1:D.t[a+TEST-1],bot:r.ret,mk:m-1,n:r.n});B*=1+r.ret;H*=m;tr+=r.n}
  return{per,curve,bot:B-1,mk:H-1,n:tr,pass:B>H&&B>1&&tr>=20,next:best(D,n-TRAIN,n,R).P}}
-</script>
-<script>
-{const $=i=>document.getElementById(i),MK={BTC:'btceur',ETH:'etheur',SOL:'soleur',XRP:'xrpeur'},KEY='bot-simulado-v1';
-const eur=(x,d=2)=>x.toLocaleString('es-ES',{style:'currency',currency:'EUR',minimumFractionDigits:d,maximumFractionDigits:d}),price=x=>eur(x,x<10?4:2),pct=x=>(x>0?'+':'')+(x*100).toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})+' %',dt=t=>new Date(t).toLocaleString('es-ES',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}),dd=t=>new Date(t).toLocaleDateString('es-ES',{day:'numeric',month:'short'});
-let A,D,EX,last={},timer,view='exam',gen=0,saveOk=true;
-const R=()=>({mdd:A.cfg.mdd/100,risk:A.cfg.risk/100});
+/* Lo que sigue lo usan igual esta página y robot.mjs, que se ejecuta en GitHub Actions. */
+const MK={BTC:'btceur',ETH:'etheur',SOL:'soleur',XRP:'xrpeur'};
+const eur=(x,d=2)=>x.toLocaleString('es-ES',{style:'currency',currency:'EUR',minimumFractionDigits:d,maximumFractionDigits:d});
+const limits=A=>({mdd:A.cfg.mdd/100,risk:A.cfg.risk/100});
 const fresh=cfg=>({cfg,P:null,st:newState(cfg.cap),curve:[],log:[],p0:null,paused:false,strict:false,review:null,prop:null});
-const log=(t,who,msg,v,buy)=>{A.log.unshift({t,who,msg:msg+(v==null?'':buy?` Invierte ${eur(-v)}.`:` Resultado: ${v>0?'+':''}${eur(v)}.`)});A.log.length=Math.min(A.log.length,300)};
-const save=()=>{if(A.cfg.mode==='demo')return;try{localStorage.setItem(KEY,JSON.stringify(A));saveOk=true}catch{saveOk=false}};
-const load=()=>{try{const x=JSON.parse(localStorage.getItem(KEY));return x&&x.cfg&&x.st?x:null}catch{return null}};
-function alertMsg(m,demo){$('alert').hidden=!m;$('amsg').textContent=m||'';$('abtn').hidden=!demo}
-async function candles(k,lim,end){const c=new AbortController(),to=setTimeout(()=>c.abort(),15000);try{const r=await fetch(`https://www.bitstamp.net/api/v2/ohlc/${MK[k]}/?step=${A.cfg.tf}&limit=${lim}${end?'&end='+end:''}`,{signal:c.signal,cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);
- return(await r.json()).data.ohlc.map(x=>({t:x.timestamp*1000,o:+x.open,h:+x.high,l:+x.low,c:+x.close})).filter(x=>x.c>0&&x.l>0).sort((a,b)=>a.t-b.t)}finally{clearTimeout(to)}}
-async function history(k){let a=await candles(k,1000);while(a.length<N+1){const m=await candles(k,1000,a[0].t/1000-A.cfg.tf);if(!m.length||m[0].t>=a[0].t)break;a=m.filter(x=>x.t<a[0].t).concat(a)}return a}
+const addLog=(A,t,who,msg,v,buy)=>{A.log.unshift({t,who,msg:msg+(v==null?'':buy?` Invierte ${eur(-v)}.`:` Resultado: ${v>0?'+':''}${eur(v)}.`)});A.log.length=Math.min(A.log.length,300)};
+const parseCandles=j=>j.data.ohlc.map(x=>({t:x.timestamp*1000,o:+x.open,h:+x.high,l:+x.low,c:+x.close})).filter(x=>x.c>0&&x.l>0).sort((a,b)=>a.t-b.t);
+async function history(candles,k,tf){let a=await candles(k,1000);while(a.length<N+1){const m=await candles(k,1000,a[0].t/1000-tf);if(!m.length||m[0].t>=a[0].t)break;a=m.filter(x=>x.t<a[0].t).concat(a)}return a}
 /* La vela más reciente sigue abierta: solo se opera con las anteriores. */
-function build(raw){const tf=A.cfg.tf*1000,ks=Object.keys(raw),ref=Math.max(...ks.map(k=>raw[k].at(-1).t)),t0=Math.max(...ks.map(k=>raw[k][0].t)),t=[],s={};for(let x=t0;x<ref;x+=tf)t.push(x);
+function build(raw,sec){const tf=sec*1000,ks=Object.keys(raw),ref=Math.max(...ks.map(k=>raw[k].at(-1).t)),t0=Math.max(...ks.map(k=>raw[k][0].t)),t=[],s={},last={};for(let x=t0;x<ref;x+=tf)t.push(x);
  for(const k of ks){const m=new Map(raw[k].map(x=>[x.t,x])),q={o:[],h:[],l:[],c:[]};let p=m.get(t0)?.o??raw[k][0].o;for(const x of t){const v=m.get(x)||{o:p,h:p,l:p,c:p};for(const f of'ohlc')q[f].push(v[f]);p=v.c}s[k]=indicators(q);last[k]=raw[k].at(-1).c}
- return{t,s,tf,raw}}
-const canOpen=()=>!A.paused&&(!A.strict||EX.pass);
-const holdv=px=>{const ks=Object.keys(A.p0);return A.cfg.cap*ks.reduce((x,k)=>x+px[k]/A.p0[k],0)/ks.length*(1-FEE-SLIP)*(1-FEE-SLIP)};
-function process(){let i=D.t.findIndex(t=>t>A.st.lastT);if(i<0)return 0;let n=0;for(i=Math.max(i,WARM);i<D.t.length;i++,n++){if(D.t[i]<=A.st.lastT)continue;
+ return{t,s,tf,raw,last}}
+const holdv=(A,px)=>{const ks=Object.keys(A.p0);return A.cfg.cap*ks.reduce((x,k)=>x+px[k]/A.p0[k],0)/ks.length*(1-FEE-SLIP)*(1-FEE-SLIP)};
+function advance(A,D,EX){let i=D.t.findIndex(t=>t>A.st.lastT);if(i<0)return 0;let n=0;const log=(...a)=>addLog(A,...a);for(i=Math.max(i,WARM);i<D.t.length;i++,n++){
   if(!A.p0){A.p0={};for(const k in D.s)A.p0[k]=D.s[k].c[i]}
-  const e=step(A.st,D,i,A.P,R(),canOpen(),log),px={};for(const k in D.s)px[k]=D.s[k].c[i];A.curve.push({t:D.t[i]+D.tf,b:e,h:holdv(px)})}
+  const e=step(A.st,D,i,A.P,limits(A),!A.paused&&(!A.strict||EX.pass),log),px={};for(const k in D.s)px[k]=D.s[k].c[i];A.curve.push({t:D.t[i]+D.tf,b:e,h:holdv(A,px)})}
  if(A.curve.length>6000)A.curve.splice(0,A.curve.length-6000);if(A.st.trades.length>2000)A.st.trades.splice(0,A.st.trades.length-2000);return n}
-function night(){const t=A.st.lastT,d=day(t);if(A.review&&A.review.d===d)return;const first=!A.review,x=A.st.trades.filter(z=>z.t>t-864e5),n=D.t.length,cur=run(D,n-TRAIN,n,A.P,R()),w=best(D,n-TRAIN,n,R()),by={};
+function night(A,D){const t=A.st.lastT,d=day(t);if(A.review&&A.review.d===d)return null;const first=!A.review,x=A.st.trades.filter(z=>z.t>t-864e5),n=D.t.length,cur=run(D,n-TRAIN,n,A.P,limits(A)),w=best(D,n-TRAIN,n,limits(A)),by={};
  x.forEach(z=>by[z.strat]=(by[z.strat]||0)+z.pnl);const worst=Object.entries(by).sort((a,b)=>a[1]-b[1])[0];
  A.review={d,t,n:x.length,win:x.filter(z=>z.pnl>0).length,pnl:x.reduce((a,z)=>a+z.pnl,0),worst:worst&&worst[1]<0?worst[0]:null};
  A.prop=pname(w.P)!==pname(A.P)&&score(w.r)>score(cur)+.15?{P:w.P,cur:cur.ret,neu:w.r.ret}:null;
- if(!first){EX=exam(D,R());log(t,'Auditor',`Repaso diario: ${x.length} operaciones cerradas.${A.prop?' Propone un cambio de ajustes.':' No propone cambios.'}`)}}
-function begin(){EX=exam(D,R());if(!A.P){A.P=EX.next;A.st.lastT=D.t[D.t.length-2];log(D.t.at(-1),'Coordinador',`Arranca con ${eur(A.cfg.cap)} ficticios. Ajustes: ${pname(A.P)}.`);log(D.t.at(-1),'Auditor',EX.pass?'El examen sale aprobado.':'El examen sale suspenso: con dinero real no debería operar.')}
- const n=process();if(n>1)log(D.t.at(-1),'Coordinador',`Recupera ${n} velas ocurridas con la página cerrada o sin conexión.`);night();view=A.curve.length>24?'live':'exam';save();draw()}
+ if(first)return null;addLog(A,t,'Auditor',`Repaso diario: ${x.length} operaciones cerradas.${A.prop?' Propone un cambio de ajustes.':' No propone cambios.'}`);return exam(D,limits(A))}
+function resume(A,D){let EX=exam(D,limits(A));if(!A.P){A.P=EX.next;A.st.lastT=D.t[D.t.length-2];addLog(A,D.t.at(-1),'Coordinador',`Arranca con ${eur(A.cfg.cap)} ficticios. Ajustes: ${pname(A.P)}.`);addLog(A,D.t.at(-1),'Auditor',EX.pass?'El examen sale aprobado.':'El examen sale suspenso: con dinero real no debería operar.')}
+ const n=advance(A,D,EX);EX=night(A,D)||EX;return{EX,n}}
+</script>
+<script>
+{const $=i=>document.getElementById(i),KEY='bot-simulado-v1',REPO='gmargut1975/bot-trading-simulado',STATE=`https://raw.githubusercontent.com/${REPO}/datos/estado.json`;
+const price=x=>eur(x,x<10?4:2),pct=x=>(x>0?'+':'')+(x*100).toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})+' %',dt=t=>new Date(t).toLocaleString('es-ES',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}),dd=t=>new Date(t).toLocaleDateString('es-ES',{day:'numeric',month:'short'});
+let A,D,EX,last={},timer,view='exam',gen=0,saveOk=true,cloud=true,locked=false;
+try{cloud=localStorage.getItem('bot-vista')!=='local'}catch{}
+const log=(...a)=>addLog(A,...a);
+const save=()=>{if(cloud||A.cfg.mode==='demo')return;try{localStorage.setItem(KEY,JSON.stringify(A));saveOk=true}catch{saveOk=false}};
+const load=()=>{try{const x=JSON.parse(localStorage.getItem(KEY));return x&&x.cfg&&x.st?x:null}catch{return null}};
+function alertMsg(m,demo){$('alert').hidden=!m;$('amsg').textContent=m||'';$('abtn').hidden=!demo}
+async function candles(k,lim,end){const c=new AbortController(),to=setTimeout(()=>c.abort(),15000);try{const r=await fetch(`https://www.bitstamp.net/api/v2/ohlc/${MK[k]}/?step=${A.cfg.tf}&limit=${lim}${end?'&end='+end:''}`,{signal:c.signal,cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);
+ return parseCandles(await r.json())}finally{clearTimeout(to)}}
+const set=d=>{D=d;last=d.last};
+function begin(){const x=resume(A,D);EX=x.EX;if(x.n>1)log(D.t.at(-1),'Coordinador',`Recupera ${x.n} velas ocurridas con la página cerrada o sin conexión.`);view=A.curve.length>24?'live':'exam';save();draw()}
+/* Vista de la cuenta que lleva GitHub: solo lee, no opera. */
+async function watch(g,first){if(g!==gen)return;try{const r=await fetch(STATE+'?'+Math.floor(Date.now()/6e4),{cache:'no-store'});if(r.status===404)throw Error('vacio');if(!r.ok)throw Error('HTTP '+r.status);const x=await r.json();let px={...x.last};
+  try{const ks=Object.keys(MK),got=await Promise.all(ks.map(async k=>{const c=new AbortController(),to=setTimeout(()=>c.abort(),15000);try{const q=await fetch(`https://www.bitstamp.net/api/v2/ohlc/${MK[k]}/?step=${x.cfg.tf}&limit=1`,{signal:c.signal,cache:'no-store'});return parseCandles(await q.json()).at(-1).c}finally{clearTimeout(to)}}));ks.forEach((k,i)=>px[k]=got[i])}catch{}
+  if(g!==gen)return;A=x;EX=x.ex;last=px;D={t:[x.st.lastT],tf:x.cfg.tf*1000,s:Object.fromEntries(Object.keys(px).map(k=>[k,{}]))};if(first)view=A.curve.length>24?'live':'exam';
+  const late=Date.now()-(x.st.lastT+D.tf*2),h=Math.round(late/36e5);$('status').textContent='Activo 24/7 en GitHub';alertMsg(late>3*36e5?`GitHub lleva unas ${h} horas de retraso. El bot recuperará las velas perdidas en la próxima ronda.`:'');draw()}
+ catch(e){if(g!==gen)return;$('status').textContent='Sin datos de GitHub';alertMsg(e.message==='vacio'?'El bot de GitHub todavía no ha hecho su primera ronda.':'No puedo leer la cuenta guardada en GitHub. El bot sigue funcionando allí; reintento en un minuto.')}
+ timer=setTimeout(()=>watch(g),6e4)}
 async function start(){const g=++gen;clearTimeout(timer);D=null;$('status').textContent='Descargando precios…';alertMsg('');
- if(A.cfg.mode==='demo'){D=build(synth(N+1));begin();$('status').textContent='En marcha con datos inventados';alertMsg('Los precios son inventados y van acelerados. Sirven para ver cómo funciona, no para valorar la estrategia.');
-  const tick=()=>{if(g!==gen)return;nextSynth();D=build(D.raw);process();night();draw();timer=setTimeout(tick,500)};timer=setTimeout(tick,500);return}
- try{const raw={};for(const k in MK){raw[k]=await history(k);if(g!==gen)return}D=build(raw);if(D.t.length<TRAIN+TEST+WARM)throw Error('historial insuficiente');begin();$('status').textContent='En marcha';timer=setTimeout(()=>poll(g),20000)}
+ if(A.cfg.mode==='demo'){set(build(synth(N+1),A.cfg.tf));begin();$('status').textContent='En marcha con datos inventados';alertMsg('Los precios son inventados y van acelerados. Sirven para ver cómo funciona, no para valorar la estrategia.');
+  const tick=()=>{if(g!==gen)return;nextSynth();set(build(D.raw,A.cfg.tf));advance(A,D,EX);EX=night(A,D)||EX;draw();timer=setTimeout(tick,500)};timer=setTimeout(tick,500);return}
+ try{const raw={};for(const k in MK){raw[k]=await history(candles,k,A.cfg.tf);if(g!==gen)return}set(build(raw,A.cfg.tf));if(D.t.length<TRAIN+TEST+WARM)throw Error('historial insuficiente');begin();$('status').textContent='En marcha';timer=setTimeout(()=>poll(g),20000)}
  catch(e){if(g!==gen)return;$('status').textContent='Sin precios';alertMsg('No puedo descargar los precios de Bitstamp. Si ves esto en una vista previa, descarga el archivo y ábrelo con tu navegador. Reintento en 30 segundos.',true);timer=setTimeout(start,30000)}}
 async function poll(g){if(g!==gen)return;let wait=20000;try{const ks=Object.keys(MK),need=Math.ceil((Date.now()-D.t.at(-1))/D.tf)+3;if(need>900){start();return}
   const got=await Promise.all(ks.map(k=>candles(k,Math.max(5,need))));if(g!==gen)return;const raw={};
-  ks.forEach((k,i)=>{const f=got[i][0].t;raw[k]=D.raw[k].filter(x=>x.t<f).concat(got[i]).slice(-(N+1))});D=build(raw);const n=process();if(n>1)log(D.t.at(-1),'Coordinador',`Recupera ${n} velas perdidas.`);if(n){night();save()}
+  ks.forEach((k,i)=>{const f=got[i][0].t;raw[k]=D.raw[k].filter(x=>x.t<f).concat(got[i]).slice(-(N+1))});set(build(raw,A.cfg.tf));const n=advance(A,D,EX);if(n>1)log(D.t.at(-1),'Coordinador',`Recupera ${n} velas perdidas.`);if(n){EX=night(A,D)||EX;save()}
   $('status').textContent='En marcha';alertMsg(saveOk?'':'Este navegador no deja guardar datos: la cuenta se perderá al cerrar la página.');draw()}
  catch(e){if(g!==gen)return;$('status').textContent='Sin conexión, reintentando';alertMsg('Se ha perdido la conexión con Bitstamp. Al volver, el bot procesará las velas que falten.')}
  timer=setTimeout(()=>poll(g),wait)}
@@ -149,20 +166,20 @@ const row=(tb,cells,left=[])=>{const r=document.createElement('tr');cells.forEac
 function table(el,heads,rows,left,empty){el.replaceChildren();if(!rows.length){const p=document.createElement('p');p.className='mut';p.textContent=empty;el.append(p);return}const w=document.createElement('div');w.className='scroll';const t=document.createElement('table');t.style.minWidth='420px';const h=t.createTHead().insertRow();heads.forEach((x,i)=>{const c=document.createElement('th');c.textContent=x;if(left.includes(i))c.className='l';h.append(c)});const b=t.createTBody();rows.forEach(r=>row(b,r,left));w.append(t);el.append(w)}
 const para=(el,txt,cls)=>{const p=document.createElement('p');p.textContent=txt;if(cls)p.className=cls;el.append(p)};
 function draw(){if(!D||!A.p0)return;const st=A.st,e=equity(st,last),pk=Math.max(st.peak,e);
- $('eq').textContent=eur(e);$('ret').textContent=pct(e/A.cfg.cap-1);$('hold').textContent=pct(holdv(last)/A.cfg.cap-1);$('dd').textContent=pct(Math.min(0,e/pk-1));
+ $('eq').textContent=eur(e);$('ret').textContent=pct(e/A.cfg.cap-1);$('hold').textContent=pct(holdv(A,last)/A.cfg.cap-1);$('dd').textContent=pct(Math.min(0,e/pk-1));
  if(st.killed)$('status').textContent='Parado por el freno de emergencia';else if(A.paused)$('status').textContent='Compras en pausa; sigue vigilando las salidas';
  $('next').textContent=A.cfg.mode==='demo'?'':'Próxima decisión: '+new Date(D.t.at(-1)+2*D.tf).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
- $('mk').replaceChildren();for(const k in D.s){const x=st.dec[k]||{};row($('mk'),[k+'/EUR',price(last[k]),REG[x.r]||'–',Math.round(D.s[k].rsi.at(-1)),x.d||'–'],[2,4])}
+ $('mk').replaceChildren();for(const k in D.s){const x=st.dec[k]||{};row($('mk'),[k+'/EUR',price(last[k]),REG[x.r]||'–',x.rsi==null&&!D.s[k].rsi?'–':Math.round(x.rsi??D.s[k].rsi.at(-1)),x.d||'–'],[2,4])}
  table($('pos'),['Mercado','Invertido','Entrada','Stop','Ahora'],Object.entries(st.pos).map(([k,p])=>[k+' · '+p.strat,eur(p.cost),price(p.in),price(p.stop),pct(p.q*last[k]*(1-FEE-SLIP)/p.cost-1)]),[],'Ninguna. El bot espera una señal.');
  table($('ops'),['Mercado','Cierre','Motivo','Resultado'],st.trades.slice(-10).reverse().map(x=>[x.k+' · '+x.strat,dt(x.t),x.why,(x.pnl>0?'+':'')+eur(x.pnl)]),[2],'Todavía no ha cerrado ninguna.');
  const x=$('exam');table(x,['Tramo','Bot','Mercado','Operaciones'],EX.per.map(p=>[dd(p.t0)+' – '+dd(p.t1),pct(p.bot),pct(p.mk),p.n]).concat([['Total',pct(EX.bot),pct(EX.mk),EX.n]]),[],'');
  const v=document.createElement('div');v.className='big v';v.textContent=EX.pass?'Aprobado':'Suspenso';x.prepend(v);para(x,'Para aprobar tiene que ganar dinero, batir a comprar y mantener, y sumar al menos 20 operaciones.'+(EX.pass?'':A.strict?' No abrirá compras hasta que apruebe.':' Opera igualmente porque el dinero es ficticio.'),'mut');
  const n=$('night');n.replaceChildren();para(n,'Ajustes actuales: '+pname(A.P)+'.');if(A.review){const r=A.review;para(n,`Último repaso (${dt(r.t)}): ${r.n} operaciones en 24 horas, ${r.win} con ganancia, resultado ${eur(r.pnl)}.${r.worst?` La que más perdió: ${r.worst.toLowerCase()}.`:''}`)}
- if(A.prop){para(n,`Propuesta: ${pname(A.prop.P)}. En las últimas ${TRAIN} velas habría dado ${pct(A.prop.neu)} frente a ${pct(A.prop.cur)}. Es el pasado: puede no repetirse.`);const b=document.createElement('button');b.className='p';b.textContent='Aplicar propuesta';b.onclick=()=>{A.P=A.prop.P;A.prop=null;log(Date.now(),'Coordinador','Aplicas los nuevos ajustes: '+pname(A.P)+'.');save();draw()};const c=document.createElement('button');c.textContent='Descartar';c.onclick=()=>{A.prop=null;save();draw()};const w=document.createElement('div');w.className='row';w.append(b,c);n.append(w)}else para(n,'Sin cambios que proponer.','mut');
+ if(A.prop&&cloud){para(n,`Propuesta: ${pname(A.prop.P)}. En las últimas ${TRAIN} velas habría dado ${pct(A.prop.neu)} frente a ${pct(A.prop.cur)}. Es el pasado: puede no repetirse. Para aplicarla, usa la orden «aplicar-propuesta» en Controles.`)}else if(A.prop){para(n,`Propuesta: ${pname(A.prop.P)}. En las últimas ${TRAIN} velas habría dado ${pct(A.prop.neu)} frente a ${pct(A.prop.cur)}. Es el pasado: puede no repetirse.`);const b=document.createElement('button');b.className='p';b.textContent='Aplicar propuesta';b.onclick=()=>{A.P=A.prop.P;A.prop=null;log(Date.now(),'Coordinador','Aplicas los nuevos ajustes: '+pname(A.P)+'.');save();draw()};const c=document.createElement('button');c.textContent='Descartar';c.onclick=()=>{A.prop=null;save();draw()};const w=document.createElement('div');w.className='row';w.append(b,c);n.append(w)}else para(n,'Sin cambios que proponer.','mut');
  $('log').replaceChildren(...A.log.slice(0,80).map(l=>{const li=document.createElement('li');[dt(l.t),l.who,l.msg].forEach((s,i)=>{const z=document.createElement(i===1?'b':'span');z.textContent=s;li.append(z)});return li}));
- $('pause').textContent=A.paused?'Reanudar compras':'Pausar compras';$('strict').checked=A.strict;chart()}
+ $('pause').textContent=A.paused?'Reanudar compras':'Pausar compras';$('strict').checked=A.strict;$('cstate').textContent=`Ahora mismo: compras ${A.paused?'en pausa':'activas'}; ${A.strict?'no compra si suspende el examen':'compra aunque suspenda el examen'}; capital inicial ${eur(A.cfg.cap)}; freno por caída del ${A.cfg.mdd} %.`;chart()}
 let pts=[],geo;
-function chart(){if(!D)return;$('vlive').setAttribute('aria-pressed',view==='live');$('vexam').setAttribute('aria-pressed',view==='exam');const L=view==='live';pts=L?A.curve.concat([{t:A.curve.at(-1).t+1,b:equity(A.st,last),h:holdv(last)}]):EX.curve;
+function chart(){if(!D)return;$('vlive').setAttribute('aria-pressed',view==='live');$('vexam').setAttribute('aria-pressed',view==='exam');const L=view==='live';pts=L?A.curve.concat([{t:A.curve.at(-1).t+1,b:equity(A.st,last),h:holdv(A,last)}]):EX.curve;
  $('cht').textContent=L?'Desde que arrancó':EX.bot<=EX.mk?'En el pasado, el bot no batió al mercado':EX.bot<0?'En el pasado, el bot perdió menos que el mercado':'En el pasado, el bot batió al mercado';$('chs').textContent=(L?'Valor de la cuenta en euros. ':'Prueba con velas anteriores, base 100. ')+(L&&pts.length<24?'Aún hay pocas velas: la curva irá creciendo.':'');
  const s=$('ch'),W=s.clientWidth,H=320,l=58,r=W<600?16:120,tp=14,bt=28;if(!W)return;const step=Math.max(1,Math.floor(pts.length/600)),q=pts.filter((_,i)=>i%step===0||i===pts.length-1);let lo=Infinity,hi=-Infinity;for(const p of q){lo=Math.min(lo,p.b,p.h);hi=Math.max(hi,p.b,p.h)}const m=(hi-lo||hi*.01)*.08;lo-=m;hi+=m;
  const X=i=>l+(W-l-r)*(q.length>1?i/(q.length-1):0),Y=v=>tp+(H-tp-bt)*(1-(v-lo)/(hi-lo)),path=f=>q.map((p,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(p[f]).toFixed(1)).join('');let o='';
@@ -183,8 +200,11 @@ let arm=0;$('reset').onclick=()=>{if(Date.now()-arm>4000){arm=Date.now();$('rese
 $('abtn').onclick=()=>{A=fresh({...A.cfg,mode:'demo'});fill();start()};
 function fill(){for(const k of['mode','cap','tf','risk','mdd'])$(k).value=A.cfg[k]}
 const ro=new ResizeObserver(chart);ro.observe($('ch'));
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&D&&A.cfg.mode==='real'){clearTimeout(timer);poll(++gen)}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(cloud){clearTimeout(timer);watch(++gen)}else if(D&&A.cfg.mode==='real'){clearTimeout(timer);poll(++gen)}});
 const boot=()=>{A=load()||fresh({mode:'real',cap:1e4,tf:3600,risk:1,mdd:15});fill();start()};
-const only=l=>{if(!l){$('status').textContent='Ya está abierto en otra pestaña';alertMsg('El bot ya funciona en otra pestaña. Cierra una de las dos y recarga.');return}boot();return new Promise(()=>{})};
-if(navigator.locks)navigator.locks.request(KEY,{ifAvailable:true},only).catch(()=>{if(!A)boot()});else boot();
+const only=l=>{if(cloud)return;if(!l){$('status').textContent='Ya está abierto en otra pestaña';alertMsg('Esta cuenta ya funciona en otra pestaña. Cierra una de las dos y recarga.');return}locked=true;boot();return new Promise(()=>{})};
+function go(){const g=++gen;clearTimeout(timer);D=null;for(const e of document.querySelectorAll('[data-v]'))e.hidden=(e.dataset.v==='cloud')!==cloud;$('acloud').setAttribute('aria-pressed',cloud);$('alocal').setAttribute('aria-pressed',!cloud);$('status').textContent='Cargando…';$('next').textContent='';alertMsg('');
+ if(cloud){watch(g,true);return}if(locked||!navigator.locks){boot();return}navigator.locks.request(KEY,{ifAvailable:true},only).catch(()=>{if(!cloud&&!locked){locked=true;boot()}})}
+const pick=c=>{if(c===cloud)return;cloud=c;try{localStorage.setItem('bot-vista',c?'cloud':'local')}catch{}go()};
+$('acloud').onclick=()=>pick(true);$('alocal').onclick=()=>pick(false);go();
 }</script></body></html>

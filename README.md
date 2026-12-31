@@ -4,7 +4,12 @@ Página web que opera sola con **dinero ficticio** y precios reales de Bitstamp 
 
 ## Cómo usarlo
 
-Descarga `index.html` y ábrelo en el navegador. Arranca solo con 10.000 € ficticios. No hay que instalar nada.
+Abre https://gmargut1975.github.io/bot-trading-simulado/
+
+- **Cuenta 24/7 en GitHub:** la lleva GitHub Actions (`robot.mjs`), con la página cerrada. Se guarda en la rama `datos` y es pública.
+- **Cuenta de este navegador:** solo avanza con la pestaña abierta.
+
+Para dar órdenes a la cuenta 24/7: pestaña Actions > Bot simulado 24/7 > Run workflow. Para detenerla: en ese mismo sitio, menú ··· > Disable workflow.
 
 ## Qué hace
 
@@ -16,7 +21,6 @@ Descarga `index.html` y ábrelo en el navegador. Arranca solo con 10.000 € fic
 ## Límites
 
 - Son reglas fijas, no un modelo de IA decidiendo en directo.
-- Necesita la pestaña abierta. Al volver, descarga las velas perdidas y las procesa en orden.
-- La cuenta se guarda solo en el navegador donde lo abres.
+- GitHub puede retrasar u omitir alguna ronda. La siguiente procesa en orden las velas pendientes, al precio de cierre de cada una.
 - Por defecto opera aunque suspenda el examen histórico, porque el dinero es ficticio. Se puede cambiar en Controles.
 - Ganar en la simulación no indica que se ganaría con dinero real. No es asesoramiento financiero.
